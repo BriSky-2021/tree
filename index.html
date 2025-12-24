@@ -3,28 +3,129 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>我的专属照片圣诞树</title>
+    <title>我的专属回忆圣诞树</title>
+    <!-- 引入节日字体 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500&display=swap" rel="stylesheet">
+
     <style>
         body {
             margin: 0;
             padding: 0;
-            background-color: #0f172a; /* 深蓝夜空背景 */
-            background-image: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+            background-color: #020617;
+            background-image: radial-gradient(circle at 30% 40%, #1e293b 0%, #0f172a 50%, #020617 100%);
             color: white;
             height: 100vh;
             display: flex;
-            justify-content: center;
+            justify-content: center; /* 树居中 */
             align-items: center;
             overflow: hidden;
-            font-family: sans-serif;
+            font-family: 'Mountains of Christmas', cursive;
         }
 
+        /* --- 布局容器 --- */
+        .container {
+            display: flex;
+            width: 100%;
+            max-width: 1200px;
+            height: 100%;
+            align-items: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* 左侧留白给树 (占60%) */
+        .tree-area {
+            flex: 6;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* 右侧故事面板 (占40%) */
+        .story-panel {
+            flex: 4;
+            height: auto;
+            max-height: 80vh;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            margin-right: 40px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            transform: translateX(50px);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            pointer-events: none; /* 默认不阻挡鼠标 */
+        }
+
+        /* 当面板激活时 */
+        .story-panel.active {
+            transform: translateX(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .story-img-box {
+            width: 100%;
+            max-height: 300px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            border: 4px solid #fff;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            background: #000;
+        }
+
+        .story-img-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain; /* 保持图片比例 */
+        }
+
+        .story-text {
+            font-family: 'Noto Serif SC', serif; /* 中文衬线体，适合阅读 */
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: #e2e8f0;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .story-title {
+            font-size: 2rem;
+            color: #fbbf24;
+            margin-bottom: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding-bottom: 10px;
+            width: 100%;
+        }
+
+        /* --- 3D 树部分 --- */
         .scene {
             width: 200px;
             height: 400px;
-            perspective: 1200px; /* 增加透视感 */
+            perspective: 1000px;
             position: relative;
-            margin-top: 50px; /* 稍微往下一点 */
+        }
+
+        .floor-glow {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(0,0,0,0) 70%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, 120px) rotateX(90deg);
+            pointer-events: none;
         }
 
         .tree {
@@ -32,11 +133,11 @@
             height: 100%;
             position: absolute;
             transform-style: preserve-3d;
-            animation: spin 20s infinite linear;
-            /* 稍微让树前倾一点点，视觉效果更好 */
+            animation: spin 30s infinite linear;
             transform-origin: center center;
         }
 
+        /* 鼠标悬停在树上时暂停旋转 */
         .tree:hover {
             animation-play-state: paused;
         }
@@ -48,49 +149,62 @@
 
         .card {
             position: absolute;
-            width: 80px;
-            height: 100px;
-            background-color: rgba(255, 255, 255, 0.1);
-            border: 2px solid rgba(255, 255, 255, 0.6);
-            box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+            width: 60px;
+            height: 75px;
+            background-color: #fff;
+            padding: 3px 3px 12px 3px;
+            box-sizing: border-box;
             left: 50%;
             top: 50%;
-            margin-left: -40px;
-            margin-top: -50px;
-            overflow: hidden;
-            border-radius: 8px;
-            backface-visibility: hidden; /* 可选：背面不可见 */
+            margin-left: -30px;
+            margin-top: -37px;
+            border-radius: 2px;
+            backface-visibility: hidden; /* 关键：背面不可见，防止乱闪 */
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
         }
+        
+        /* 鼠标悬停在卡片上放大 */
+        .card:hover {
+            transform: scale(1.5) !important; /* 强制覆盖行内样式 */
+            z-index: 1000;
+            box-shadow: 0 0 20px 5px rgba(255, 255, 255, 0.8);
+            border: 2px solid #fbbf24;
+        }
+
+        .glow-red { box-shadow: 0 0 10px 1px rgba(239, 68, 68, 0.5); }
+        .glow-green { box-shadow: 0 0 10px 1px rgba(34, 197, 94, 0.5); }
+        .glow-gold { box-shadow: 0 0 10px 1px rgba(234, 179, 8, 0.5); }
         
         .card img {
             width: 100%;
             height: 100%;
             object-fit: cover;
-            display: block;
+            background: #eee;
         }
 
-        /* 顶部星星 */
         .star {
             position: absolute;
-            top: 50%; /* 基准点在中心 */
+            top: 50%;
             left: 50%;
-            width: 60px;
-            height: 60px;
-            margin-left: -30px;
-            margin-top: -30px;
-            /* 这里的 Y 值需要是负数最大值，对应树顶 */
-            transform: translateY(-250px); 
-            font-size: 60px;
-            line-height: 60px;
+            width: 80px;
+            height: 80px;
+            margin-left: -40px;
+            margin-top: -40px;
+            transform: translateY(-260px); 
+            font-size: 80px;
+            line-height: 80px;
             text-align: center;
             color: #fbbf24;
-            text-shadow: 0 0 20px #fbbf24;
-            animation: twinkle 1.5s infinite alternate;
+            filter: drop-shadow(0 0 15px rgba(251, 191, 36, 0.8));
+            animation: twinkle 2s infinite alternate ease-in-out;
+            z-index: 10;
         }
 
         @keyframes twinkle {
-            from { opacity: 0.7; transform: translateY(-250px) scale(1); }
-            to { opacity: 1; transform: translateY(-250px) scale(1.2); }
+            from { opacity: 0.8; transform: translateY(-260px) scale(1) rotate(0deg); }
+            to { opacity: 1; transform: translateY(-260px) scale(1.1) rotate(10deg); }
         }
 
         .snow {
@@ -100,198 +214,214 @@
             width: 100%;
             height: 100%;
             pointer-events: none;
-            z-index: -1;
+            z-index: 1;
+        }
+
+        @keyframes sway {
+            0% { transform: translateX(0px); }
+            50% { transform: translateX(20px); }
+            100% { transform: translateX(0px); }
         }
         
-        .title {
+        .main-title {
             position: absolute;
             top: 20px;
+            left: 0;
             width: 100%;
             text-align: center;
             font-size: 3rem;
-            font-weight: bold;
-            background: linear-gradient(to right, #fef08a, #eab308, #fef08a);
-            -webkit-background-clip: text;
-            color: transparent;
-            text-shadow: 0 0 20px rgba(234, 179, 8, 0.5);
-            z-index: 100;
+            color: #fbbf24;
+            text-shadow: 0 0 10px rgba(234, 179, 8, 0.6);
+            z-index: 5;
+            pointer-events: none;
         }
 
-        /* --- 新增：音乐控制按钮样式 --- */
         .music-control {
             position: fixed;
-            bottom: 30px;
-            right: 30px;
-            background: rgba(255, 255, 255, 0.15);
+            bottom: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.1);
             backdrop-filter: blur(5px);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            color: white;
             padding: 10px 20px;
             border-radius: 30px;
             cursor: pointer;
             z-index: 200;
-            font-size: 16px;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: 0.3s;
         }
+        .music-control:hover { background: rgba(255,255,255,0.2); }
 
-        .music-control:hover {
-            background: rgba(255, 255, 255, 0.3);
-            transform: scale(1.05);
-        }
-
-        .music-anim {
-            display: inline-block;
-            animation: pulse 1s infinite;
-        }
-
-        @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.2); }
-            100% { transform: scale(1); }
-        }
     </style>
 </head>
 <body>
 
-    <div class="title">Merry Christmas</div>
+    <div class="main-title">Merry Christmas & Happy Memories</div>
 
-    <!-- --- 新增：音频标签 --- -->
-    <!-- 请确保你的文件夹里有一个叫 music.mp3 的文件 -->
     <audio id="bgm" loop>
         <source src="./music.mp3" type="audio/mpeg">
-        您的浏览器不支持音频播放。
     </audio>
 
-    <!-- --- 新增：音乐控制按钮 --- -->
     <div class="music-control" onclick="toggleMusic()">
-        <span id="music-icon">🎵</span> 
-        <span id="music-text">播放音乐</span>
+        🎵 播放音乐
     </div>
 
-    <div class="scene">
-        <div class="tree" id="tree">
-            <div class="star">★</div>
-            <!-- JavaScript 会在这里生成照片 -->
+    <div class="container">
+        <!-- 左侧：圣诞树区域 -->
+        <div class="tree-area">
+            <div class="scene">
+                <div class="floor-glow"></div>
+                <div class="tree" id="tree">
+                    <div class="star">★</div>
+                    <!-- JS生成照片 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧：故事面板 -->
+        <div class="story-panel" id="storyPanel">
+            <div class="story-title" id="storyTitle">Memory</div>
+            <div class="story-img-box">
+                <img id="storyImg" src="" alt="Memory">
+            </div>
+            <div class="story-text" id="storyText">
+                悬浮在照片上，<br>唤醒那段美好的回忆...
+            </div>
         </div>
     </div>
 
     <script>
         const tree = document.getElementById('tree');
-        
-        // --- 配置区域开始 ---
-        
-        const photoCount = 36; // 树上的卡片总数
-        
-        // 在这里修改你的照片文件名
-        const myImages = [
-            './photo1.jpg',
-            './photo2.jpg',
-            './photo3.jpg',
-            './photo4.jpg',
-            './photo5.jpg',
-            './photo6.jpg'
+        const storyPanel = document.getElementById('storyPanel');
+        const storyImg = document.getElementById('storyImg');
+        const storyText = document.getElementById('storyText');
+        const storyTitle = document.getElementById('storyTitle');
+
+        // --- 核心配置：照片与故事 ---
+        // 请在这里修改你的图片路径和对应的故事
+        const memories = [
+            { 
+                src: './photo1.jpg', 
+                title: '迪士尼烟花',
+                text: '好美好漂亮呀' 
+            },
+            { 
+                src: './photo2.jpg', 
+                title: '涪陵',
+                text: '表情丑丑，笑容灿烂。' 
+            },
+            { 
+                src: './photo3.jpg', 
+                title: '好看！',
+                text: '超级好看！' 
+            },
+            { 
+                src: './photo4.jpg', 
+                title: '2025迪士尼',
+                text: '米妮小姐好看亲亲' 
+            },
+            { 
+                src: './photo5.jpg', 
+                title: '美女自拍',
+                text: '我让你选的美照' 
+            },
+            { 
+                src: './photo6.jpg', 
+                title: '涪陵',
+                text: '你是猫猫。' 
+            }
         ];
 
-        // --- 配置区域结束 ---
-
+        const photoCount = 45; // 总卡片数量
         const treeHeight = 450; 
         const maxRadius = 220; 
-        const loops = 5; 
+        const loops = 6; 
+        const glowClasses = ['glow-red', 'glow-green', 'glow-gold'];
 
         for (let i = 0; i < photoCount; i++) {
             const card = document.createElement('div');
             card.className = 'card';
             
+            // 随机光晕
+            const randomGlow = glowClasses[Math.floor(Math.random() * glowClasses.length)];
+            card.classList.add(randomGlow);
+
+            // 螺旋坐标计算
             const progress = (i + 1) / photoCount; 
             const y = -treeHeight / 2 + progress * treeHeight;
             const radius = maxRadius * progress;
             const angle = progress * loops * Math.PI * 2;
             const x = Math.cos(angle) * radius;
             const z = Math.sin(angle) * radius;
+            
+            // 初始变换状态
             const rotY = -angle * (180 / Math.PI) + 90;
+            const initialTransform = `translate3d(${x}px, ${y}px, ${z}px) rotateY(${rotY}deg)`;
+            card.style.transform = initialTransform;
 
-            card.style.transform = `translate3d(${x}px, ${y}px, ${z}px) rotateY(${rotY}deg)`;
+            // 获取数据
+            const memoryIndex = i % memories.length;
+            const memoryData = memories[memoryIndex];
 
             const img = document.createElement('img');
-            
-            // 使用取余数 (%) 操作符，确保图片循环使用
-            const imageIndex = i % myImages.length;
-            img.src = myImages[imageIndex];
-            
-            img.onerror = function() {
-                this.style.display = 'none';
-                card.style.backgroundColor = 'rgba(255,0,0,0.5)'; 
-                card.innerText = 'No img';
-                card.style.display = 'flex';
-                card.style.alignItems = 'center';
-                card.style.justifyContent = 'center';
-                card.style.color = 'white';
-                card.style.fontSize = '12px';
-            };
-
+            img.src = memoryData.src;
+            img.onerror = function() { this.style.display = 'none'; card.innerText = 'No Img'; };
             card.appendChild(img);
+
+            // --- 交互事件 ---
+            card.addEventListener('mouseenter', () => {
+                // 1. 填充右侧面板
+                storyImg.src = memoryData.src;
+                storyTitle.innerText = memoryData.title;
+                storyText.innerText = memoryData.text;
+                
+                // 2. 显示面板
+                storyPanel.classList.add('active');
+
+                // 3. (可选) 高亮当前卡片逻辑已由CSS :hover处理
+            });
+
+            // 鼠标移出时，我们不隐藏面板，保留最后一次查看的回忆，体验更好
+            // 如果你想移出就隐藏，可以取消下面注释：
+            /*
+            card.addEventListener('mouseleave', () => {
+                 storyPanel.classList.remove('active');
+            });
+            */
+
             tree.appendChild(card);
         }
 
-        // --- 新增：音乐控制逻辑 ---
+        // 音乐控制
         const audio = document.getElementById('bgm');
-        const musicBtn = document.querySelector('.music-control');
-        const musicIcon = document.getElementById('music-icon');
-        const musicText = document.getElementById('music-text');
         let isPlaying = false;
-
         function toggleMusic() {
-            if (isPlaying) {
-                audio.pause();
-                musicText.innerText = "播放音乐";
-                musicIcon.classList.remove('music-anim');
-                musicBtn.style.background = "rgba(255, 255, 255, 0.15)";
-            } else {
-                // 尝试播放
-                audio.play().then(() => {
-                    musicText.innerText = "暂停音乐";
-                    musicIcon.classList.add('music-anim');
-                    musicBtn.style.background = "rgba(234, 179, 8, 0.4)"; // 播放时变成金色
-                }).catch(error => {
-                    console.log("播放失败，可能是文件路径错误或浏览器限制:", error);
-                    alert("无法播放音乐，请检查是否有名为 music.mp3 的文件");
-                });
-            }
+            if (isPlaying) audio.pause();
+            else audio.play().catch(e=>alert("请检查音乐文件"));
             isPlaying = !isPlaying;
         }
 
-        // 雪花效果
+        // 雪花系统
         function createSnow() {
             const snow = document.createElement('div');
             snow.innerHTML = '❄';
-            snow.style.position = 'fixed';
-            snow.style.color = 'white';
+            snow.className = 'snow';
             snow.style.left = Math.random() * 100 + 'vw';
-            snow.style.top = '-20px';
-            snow.style.fontSize = Math.random() * 20 + 10 + 'px';
-            snow.style.opacity = Math.random() * 0.7 + 0.3;
-            snow.style.zIndex = -1;
-            
-            const duration = Math.random() * 3 + 3;
+            snow.style.fontSize = (Math.random() * 15 + 10) + 'px';
+            snow.style.opacity = Math.random() * 0.6 + 0.4;
+            const duration = Math.random() * 5 + 5;
             snow.style.transition = `top ${duration}s linear, opacity ${duration}s ease-out`;
+            snow.style.animation = `sway ${Math.random()*2 + 2}s ease-in-out infinite alternate`;
             
             document.body.appendChild(snow);
-
+            
             requestAnimationFrame(() => {
-                snow.style.top = '100vh';
+                snow.style.top = '105vh';
                 snow.style.opacity = '0';
             });
-
-            setTimeout(() => {
-                snow.remove();
-            }, duration * 1000);
+            setTimeout(() => snow.remove(), duration * 1000);
         }
-
         setInterval(createSnow, 150);
+
     </script>
 </body>
 </html>
