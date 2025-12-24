@@ -116,11 +116,61 @@
             text-shadow: 0 0 20px rgba(234, 179, 8, 0.5);
             z-index: 100;
         }
+
+        /* --- 新增：音乐控制按钮样式 --- */
+        .music-control {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            z-index: 200;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .music-control:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        .music-anim {
+            display: inline-block;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
     </style>
 </head>
 <body>
 
     <div class="title">Merry Christmas</div>
+
+    <!-- --- 新增：音频标签 --- -->
+    <!-- 请确保你的文件夹里有一个叫 music.mp3 的文件 -->
+    <audio id="bgm" loop>
+        <source src="./music.mp3" type="audio/mpeg">
+        您的浏览器不支持音频播放。
+    </audio>
+
+    <!-- --- 新增：音乐控制按钮 --- -->
+    <div class="music-control" onclick="toggleMusic()">
+        <span id="music-icon">🎵</span> 
+        <span id="music-text">播放音乐</span>
+    </div>
 
     <div class="scene">
         <div class="tree" id="tree">
@@ -134,10 +184,9 @@
         
         // --- 配置区域开始 ---
         
-        const photoCount = 36; // 树上的卡片总数（保持36，树的形状比较饱满）
+        const photoCount = 36; // 树上的卡片总数
         
         // 在这里修改你的照片文件名
-        // 即使你只有 3 张照片也没关系，代码会自动循环使用它们填满 36 个位置
         const myImages = [
             './photo1.jpg',
             './photo2.jpg',
@@ -145,54 +194,37 @@
             './photo4.jpg',
             './photo5.jpg',
             './photo6.jpg'
-            // 如果你有更多，继续在下面加，例如: './photo7.jpg',
         ];
 
         // --- 配置区域结束 ---
 
-        const treeHeight = 450; // 树的高度
-        const maxRadius = 220; // 底部最大半径
-        const loops = 5; // 螺旋圈数
+        const treeHeight = 450; 
+        const maxRadius = 220; 
+        const loops = 5; 
 
         for (let i = 0; i < photoCount; i++) {
             const card = document.createElement('div');
             card.className = 'card';
             
-            // --- 核心计算逻辑 ---
-            // progress 从 0 (顶部) 到 1 (底部)
             const progress = (i + 1) / photoCount; 
-            
-            // Y 轴位置
             const y = -treeHeight / 2 + progress * treeHeight;
-            
-            // 半径：上面窄，下面宽
             const radius = maxRadius * progress;
-            
-            // 角度螺旋
             const angle = progress * loops * Math.PI * 2;
-            
             const x = Math.cos(angle) * radius;
             const z = Math.sin(angle) * radius;
-            
-            // 让卡片面向外侧
             const rotY = -angle * (180 / Math.PI) + 90;
 
-            // 设置 3D 变换
             card.style.transform = `translate3d(${x}px, ${y}px, ${z}px) rotateY(${rotY}deg)`;
 
-            // 插入图片
             const img = document.createElement('img');
             
-            // --- 修改点：使用自定义图片数组 ---
             // 使用取余数 (%) 操作符，确保图片循环使用
-            // 例如：如果是第 7 个卡片(i=6)，但只有 6 张图，它会回到第 1 张图
             const imageIndex = i % myImages.length;
             img.src = myImages[imageIndex];
             
-            // 添加一个错误处理，如果图片加载失败（比如文件名写错了），显示一个占位色块
             img.onerror = function() {
                 this.style.display = 'none';
-                card.style.backgroundColor = 'rgba(255,0,0,0.5)'; // 红色半透明表示错误
+                card.style.backgroundColor = 'rgba(255,0,0,0.5)'; 
                 card.innerText = 'No img';
                 card.style.display = 'flex';
                 card.style.alignItems = 'center';
@@ -203,6 +235,33 @@
 
             card.appendChild(img);
             tree.appendChild(card);
+        }
+
+        // --- 新增：音乐控制逻辑 ---
+        const audio = document.getElementById('bgm');
+        const musicBtn = document.querySelector('.music-control');
+        const musicIcon = document.getElementById('music-icon');
+        const musicText = document.getElementById('music-text');
+        let isPlaying = false;
+
+        function toggleMusic() {
+            if (isPlaying) {
+                audio.pause();
+                musicText.innerText = "播放音乐";
+                musicIcon.classList.remove('music-anim');
+                musicBtn.style.background = "rgba(255, 255, 255, 0.15)";
+            } else {
+                // 尝试播放
+                audio.play().then(() => {
+                    musicText.innerText = "暂停音乐";
+                    musicIcon.classList.add('music-anim');
+                    musicBtn.style.background = "rgba(234, 179, 8, 0.4)"; // 播放时变成金色
+                }).catch(error => {
+                    console.log("播放失败，可能是文件路径错误或浏览器限制:", error);
+                    alert("无法播放音乐，请检查是否有名为 music.mp3 的文件");
+                });
+            }
+            isPlaying = !isPlaying;
         }
 
         // 雪花效果
