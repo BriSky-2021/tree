@@ -30,5 +30,10 @@
                 src: './photo6.jpg', 
                 title: '涪陵',
                 text: '你是猫猫。' 
+            },
+            { 
+                src: './photo7.jpg', 
+                title: '某个迪士尼附近的下午，等我下班的美女一枚呀',
+                text: '车上，阳光正好' 
             }
         ];
