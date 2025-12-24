@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>旋转照片圣诞树</title>
+    <title>我的专属照片圣诞树</title>
     <style>
         body {
             margin: 0;
@@ -86,8 +86,6 @@
             color: #fbbf24;
             text-shadow: 0 0 20px #fbbf24;
             animation: twinkle 1.5s infinite alternate;
-            /* 确保星星始终面向屏幕 */
-            /* 注意：在纯CSS动画中，让子元素反向旋转比较复杂，这里简化为跟随旋转但保持直立 */
         }
 
         @keyframes twinkle {
@@ -133,7 +131,25 @@
 
     <script>
         const tree = document.getElementById('tree');
-        const photoCount = 36; // 照片数量
+        
+        // --- 配置区域开始 ---
+        
+        const photoCount = 36; // 树上的卡片总数（保持36，树的形状比较饱满）
+        
+        // 在这里修改你的照片文件名
+        // 即使你只有 3 张照片也没关系，代码会自动循环使用它们填满 36 个位置
+        const myImages = [
+            './photo1.jpg',
+            './photo2.jpg',
+            './photo3.jpg',
+            './photo4.jpg',
+            './photo5.jpg',
+            './photo6.jpg'
+            // 如果你有更多，继续在下面加，例如: './photo7.jpg',
+        ];
+
+        // --- 配置区域结束 ---
+
         const treeHeight = 450; // 树的高度
         const maxRadius = 220; // 底部最大半径
         const loops = 5; // 螺旋圈数
@@ -142,16 +158,14 @@
             const card = document.createElement('div');
             card.className = 'card';
             
-            // --- 核心修正逻辑 ---
+            // --- 核心计算逻辑 ---
             // progress 从 0 (顶部) 到 1 (底部)
-            // 为了避免顶部的照片完全重叠，我们让它从 0.05 开始
             const progress = (i + 1) / photoCount; 
             
-            // Y 轴：从负数(上) 到 正数(下)
+            // Y 轴位置
             const y = -treeHeight / 2 + progress * treeHeight;
             
-            // 半径：随着 progress 增加(向下)，半径变大
-            // 这样就是上面窄，下面宽
+            // 半径：上面窄，下面宽
             const radius = maxRadius * progress;
             
             // 角度螺旋
@@ -160,7 +174,7 @@
             const x = Math.cos(angle) * radius;
             const z = Math.sin(angle) * radius;
             
-            // 让卡片面向外侧的旋转角度
+            // 让卡片面向外侧
             const rotY = -angle * (180 / Math.PI) + 90;
 
             // 设置 3D 变换
@@ -168,10 +182,26 @@
 
             // 插入图片
             const img = document.createElement('img');
-            // 随机图片源
-            img.src = `https://picsum.photos/seed/${i + 200}/200/300`; 
-            card.appendChild(img);
+            
+            // --- 修改点：使用自定义图片数组 ---
+            // 使用取余数 (%) 操作符，确保图片循环使用
+            // 例如：如果是第 7 个卡片(i=6)，但只有 6 张图，它会回到第 1 张图
+            const imageIndex = i % myImages.length;
+            img.src = myImages[imageIndex];
+            
+            // 添加一个错误处理，如果图片加载失败（比如文件名写错了），显示一个占位色块
+            img.onerror = function() {
+                this.style.display = 'none';
+                card.style.backgroundColor = 'rgba(255,0,0,0.5)'; // 红色半透明表示错误
+                card.innerText = 'No img';
+                card.style.display = 'flex';
+                card.style.alignItems = 'center';
+                card.style.justifyContent = 'center';
+                card.style.color = 'white';
+                card.style.fontSize = '12px';
+            };
 
+            card.appendChild(img);
             tree.appendChild(card);
         }
 
@@ -192,7 +222,6 @@
             
             document.body.appendChild(snow);
 
-            // 强制重绘以触发 transition
             requestAnimationFrame(() => {
                 snow.style.top = '100vh';
                 snow.style.opacity = '0';
